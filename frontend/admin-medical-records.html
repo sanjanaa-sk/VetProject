@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Medical Records - VetHospital</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7f6;
+            margin: 0;
+            padding: 24px;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: auto;
+        }
+
+        h1, h2 {
+            color: #176b5b;
+        }
+
+        form, .table-box {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px #00000012;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px;
+            border: 1px solid #ccd5d2;
+            border-radius: 6px;
+            font-family: Arial, sans-serif;
+        }
+
+        textarea {
+            min-height: 75px;
+            resize: vertical;
+        }
+
+        button {
+            margin: 12px 5px 0 0;
+            padding: 9px 13px;
+            border: 0;
+            border-radius: 6px;
+            background: #176b5b;
+            color: white;
+            cursor: pointer;
+        }
+
+        .delete-button {
+            background: #c0392b;
+        }
+
+        .cancel-button {
+            background: #68747a;
+        }
+
+        .table-box {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #e2e8e6;
+            text-align: left;
+        }
+
+        th {
+            background: #eaf3f0;
+        }
+
+        #message {
+            margin-top: 12px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Manage Medical Records</h1>
+
+    <form id="recordForm">
+        <h2 id="formTitle">Add Medical Record</h2>
+
+        <div class="grid">
+            <div>
+                <label for="animalId">Animal</label>
+                <select id="animalId" required>
+                    <option value="">Loading animals...</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="doctorName">Doctor Name</label>
+                <input id="doctorName" required>
+            </div>
+
+            <div>
+                <label for="diagnosis">Diagnosis</label>
+                <input id="diagnosis" required>
+            </div>
+
+            <div>
+                <label for="visitDate">Visit Date</label>
+                <input id="visitDate" type="date" required>
+            </div>
+
+            <div>
+                <label for="treatment">Treatment</label>
+                <textarea id="treatment"></textarea>
+            </div>
+
+            <div>
+                <label for="prescription">Prescription</label>
+                <textarea id="prescription"></textarea>
+            </div>
+        </div>
+
+        <button type="submit" id="saveButton">Save Record</button>
+        <button type="button" id="cancelButton" class="cancel-button" hidden>
+            Cancel Edit
+        </button>
+        <p id="message"></p>
+    </form>
+
+    <div class="table-box">
+        <h2>Medical Records List</h2>
+
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Animal</th>
+                <th>Doctor</th>
+                <th>Diagnosis</th>
+                <th>Treatment</th>
+                <th>Prescription</th>
+                <th>Visit Date</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody id="recordRows">
+            <tr><td colspan="8">Loading records...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="api-fetch.js"></script>
+    <script>
+    const recordsApi = "http://127.0.0.1:8080/api/medical-records";
+    const animalsApi = "http://127.0.0.1:8080/api/animals";
+    let editingRecordId = null;
+
+    function addCell(row, value) {
+        const cell = document.createElement("td");
+        cell.textContent = value ?? "";
+        row.appendChild(cell);
+    }
+
+    async function loadAnimals() {
+        const select = document.getElementById("animalId");
+
+        try {
+            const response = await fetch(animalsApi);
+            if (!response.ok) {
+                throw new Error("Could not load animals");
+            }
+
+            const animals = await response.json();
+            select.innerHTML = '<option value="">Select Animal</option>';
+
+            animals.forEach(function (animal) {
+                const option = document.createElement("option");
+                option.value = animal.id;
+                option.textContent =
+                    animal.animalName + " (ID: " + animal.id + ")";
+                select.appendChild(option);
+            });
+        } catch (error) {
+            select.innerHTML =
+                '<option value="">Could not load animals</option>';
+        }
+    }
+
+    async function loadRecords() {
+        const rows = document.getElementById("recordRows");
+        rows.innerHTML = '<tr><td colspan="8">Loading records...</td></tr>';
+
+        try {
+            const response = await fetch(recordsApi);
+            if (!response.ok) {
+                throw new Error("Could not load records");
+            }
+
+            const records = await response.json();
+            rows.innerHTML = "";
+
+            if (records.length === 0) {
+                rows.innerHTML =
+                    '<tr><td colspan="8">No medical records found.</td></tr>';
+                return;
+            }
+
+            records.forEach(function (record) {
+                const row = document.createElement("tr");
+
+                addCell(row, record.id);
+                addCell(row, record.animalName);
+                addCell(row, record.doctorName);
+                addCell(row, record.diagnosis);
+                addCell(row, record.treatment);
+                addCell(row, record.prescription);
+                addCell(row, record.visitDate);
+
+                const actions = document.createElement("td");
+
+                const editButton = document.createElement("button");
+                editButton.textContent = "Edit";
+                editButton.addEventListener("click", function () {
+                    startEditing(record);
+                });
+
+                const deleteButton = document.createElement("button");
+                deleteButton.textContent = "Delete";
+                deleteButton.className = "delete-button";
+                deleteButton.addEventListener("click", function () {
+                    deleteRecord(record.id);
+                });
+
+                actions.appendChild(editButton);
+                actions.appendChild(deleteButton);
+                row.appendChild(actions);
+                rows.appendChild(row);
+            });
+        } catch (error) {
+            rows.innerHTML =
+                '<tr><td colspan="8">Could not connect to the backend.</td></tr>';
+        }
+    }
+
+    function startEditing(record) {
+        editingRecordId = record.id;
+
+        document.getElementById("doctorName").value =
+            record.doctorName || "";
+        document.getElementById("diagnosis").value =
+            record.diagnosis || "";
+        document.getElementById("treatment").value =
+            record.treatment || "";
+        document.getElementById("prescription").value =
+            record.prescription || "";
+        document.getElementById("visitDate").value =
+            record.visitDate || "";
+
+        const animalSelect = document.getElementById("animalId");
+        animalSelect.required = false;
+        animalSelect.disabled = true;
+
+        document.getElementById("formTitle").textContent =
+            "Edit Medical Record #" + record.id;
+        document.getElementById("saveButton").textContent = "Update Record";
+        document.getElementById("cancelButton").hidden = false;
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetForm() {
+        document.getElementById("recordForm").reset();
+
+        const animalSelect = document.getElementById("animalId");
+        animalSelect.required = true;
+        animalSelect.disabled = false;
+
+        editingRecordId = null;
+        document.getElementById("formTitle").textContent =
+            "Add Medical Record";
+        document.getElementById("saveButton").textContent = "Save Record";
+        document.getElementById("cancelButton").hidden = true;
+    }
+
+    async function deleteRecord(id) {
+        if (!confirm("Delete medical record #" + id + "?")) {
+            return;
+        }
+
+        const message = document.getElementById("message");
+
+        try {
+            const response = await fetch(recordsApi + "/" + id, {
+                method: "DELETE"
+            });
+
+            if (!response.ok) {
+                throw new Error("Could not delete record");
+            }
+
+            message.style.color = "green";
+            message.textContent = "Medical record deleted successfully.";
+            await loadRecords();
+        } catch (error) {
+            message.style.color = "red";
+            message.textContent = "Could not delete medical record.";
+        }
+    }
+
+    document.getElementById("recordForm").addEventListener(
+        "submit",
+        async function (event) {
+            event.preventDefault();
+
+            const isEditing = editingRecordId !== null;
+            const record = {
+                doctorName: document.getElementById("doctorName").value.trim(),
+                diagnosis: document.getElementById("diagnosis").value.trim(),
+                treatment: document.getElementById("treatment").value.trim(),
+                prescription:
+                    document.getElementById("prescription").value.trim(),
+                visitDate: document.getElementById("visitDate").value
+            };
+
+            const message = document.getElementById("message");
+            message.style.color = "#263238";
+            message.textContent = isEditing
+                ? "Updating record..."
+                : "Saving record...";
+
+            let url;
+            let method;
+
+            if (isEditing) {
+                url = recordsApi + "/" + editingRecordId;
+                method = "PUT";
+            } else {
+                const animalId = document.getElementById("animalId").value;
+                if (!animalId) {
+                    message.style.color = "red";
+                    message.textContent = "Select an animal first.";
+                    return;
+                }
+
+                url = recordsApi + "/animal/" + animalId;
+                method = "POST";
+            }
+
+            try {
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(record)
+                });
+
+                if (!response.ok) {
+                    throw new Error("Could not save record");
+                }
+
+                message.style.color = "green";
+                message.textContent = isEditing
+                    ? "Medical record updated successfully."
+                    : "Medical record saved successfully.";
+
+                resetForm();
+                await loadRecords();
+            } catch (error) {
+                message.style.color = "red";
+                message.textContent =
+                    "Could not save record. Check that the backend is running.";
+            }
+        }
+    );
+
+    document.getElementById("cancelButton").addEventListener(
+        "click",
+        resetForm
+    );
+
+    loadAnimals();
+    loadRecords();
+</script>
+</body>
+</html>

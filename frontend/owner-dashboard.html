@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Dashboard - VetHospital</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7f6;
+            color: #263238;
+        }
+
+        header {
+            background: #176b60;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h2 {
+            font-size: 24px;
+        }
+
+        .logout-btn {
+            background: white;
+            color: #176b60;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 35px auto;
+        }
+
+        .welcome {
+            margin-bottom: 30px;
+        }
+
+        .welcome h1 {
+            color: #176b60;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #666;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 22px;
+        }
+
+        .dashboard-card {
+            background: white;
+            padding: 28px 22px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+            text-decoration: none;
+            color: #333;
+            transition: 0.3s;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+        }
+
+        .card-icon {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+
+        .dashboard-card h3 {
+            color: #176b60;
+            margin-bottom: 10px;
+        }
+
+        .dashboard-card p {
+            color: #777;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>🐾 VetHospital</h2>
+    <a href="owner-login.html" class="logout-btn">Logout</a>
+</header>
+
+<div class="container">
+
+    <div class="welcome">
+        <h1>Welcome, Animal Owner!</h1>
+        <p>Manage your animals and veterinary appointments in one place.</p>
+    </div>
+
+    <div class="dashboard-grid">
+
+        <a href="owner-animals.html" class="dashboard-card">
+            <div class="card-icon">🐕</div>
+            <h3>My Animals</h3>
+            <p>View and manage your registered animals.</p>
+        </a>
+
+        <a href="appointment-booking.html" class="dashboard-card">
+            <div class="card-icon">📅</div>
+            <h3>Book Appointment</h3>
+            <p>Schedule a veterinary appointment.</p>
+        </a>
+
+        <a href="appointment-history.html" class="dashboard-card">
+            <div class="card-icon">📋</div>
+            <h3>Appointment History</h3>
+            <p>View your previous and upcoming appointments.</p>
+        </a>
+
+        <a href="medical-records.html" class="dashboard-card">
+            <div class="card-icon">🩺</div>
+            <h3>Medical Records</h3>
+            <p>View your animals' medical records.</p>
+        </a>
+
+        <a href="my-profile.html" class="dashboard-card">
+            <div class="card-icon">👤</div>
+            <h3>My Profile</h3>
+            <p>View and manage your owner profile.</p>
+        </a>
+
+    </div>
+
+</div>
+
+<footer>
+    © 2026 VetHospital Management System
+</footer>
+
+    <script src="api-fetch.js"></script>
+</body>
+</html>

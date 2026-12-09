@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Profile - VetHospital</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f2f6f8;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        h2 {
+            color: #176b60;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 11px;
+            margin-top: 7px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 22px;
+            background: #176b60;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #105247;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #176b60;
+            text-decoration: none;
+        }
+
+        .message {
+            margin-top: 15px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>Doctor Profile</h2>
+
+        <form id="doctorForm">
+            <label for="doctorName">Doctor Name</label>
+            <input type="text" id="doctorName" required>
+
+            <label for="email">Email Address</label>
+            <input type="email" id="email" required>
+
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" required>
+
+            <label for="specialization">Specialization</label>
+            <select id="specialization" required>
+                <option value="">Select Specialization</option>
+                <option>General Veterinary</option>
+                <option>Surgery</option>
+                <option>Animal Dentistry</option>
+                <option>Dermatology</option>
+                <option>Pet Care</option>
+            </select>
+
+            <label for="qualification">Qualification</label>
+            <input type="text" id="qualification" required>
+
+            <label for="experience">Years of Experience</label>
+            <input type="number" id="experience" min="0" required>
+
+            <label for="address">Clinic Address</label>
+            <textarea id="address" required></textarea>
+
+            <button type="submit">Save Profile</button>
+        </form>
+
+        <p class="message" id="message"></p>
+
+        <a class="back" href="doctor-dashboard.html">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <script src="api-fetch.js"></script>
+    <script>
+        document.getElementById("doctorForm")
+            .addEventListener("submit", async function(event) {
+                event.preventDefault();
+
+                const doctor = {
+                    doctorName:
+                        document.getElementById("doctorName").value.trim(),
+                    email:
+                        document.getElementById("email").value.trim(),
+                    phone:
+                        document.getElementById("phone").value.trim(),
+                    specialization:
+                        document.getElementById("specialization").value,
+                    qualification:
+                        document.getElementById("qualification").value.trim(),
+                    experience:
+                        Number(document.getElementById("experience").value),
+                    address:
+                        document.getElementById("address").value.trim()
+                };
+
+                const message = document.getElementById("message");
+                const doctorId = localStorage.getItem("doctorId");
+
+                if (!doctorId) {
+                    message.style.color = "red";
+                    message.textContent = "Please log in as a doctor first.";
+                    return;
+                }
+
+                try {
+                    const response = await fetch(
+                        "http://127.0.0.1:8080/api/doctors/" + doctorId,
+                        {
+                            method: "PUT",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify(doctor)
+                        }
+                    );
+
+                    if (!response.ok) {
+                        throw new Error("Could not save doctor profile.");
+                    }
+
+                    message.style.color = "green";
+                    message.textContent =
+                        "Doctor profile saved successfully!";
+                } catch (error) {
+                    message.style.color = "red";
+                    message.textContent =
+                        "Could not save profile. Check that the backend is running.";
+                }
+            });
+    </script>
+</body>
+</html>

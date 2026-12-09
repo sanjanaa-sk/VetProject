@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Doctors - VetHospital</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7f6;
+            margin: 0;
+            padding: 24px;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1, h2 {
+            color: #176b5b;
+        }
+
+        form, .table-box {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px #00000012;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px;
+            border: 1px solid #ccd5d2;
+            border-radius: 6px;
+        }
+
+        button {
+            margin: 12px 5px 0 0;
+            padding: 9px 13px;
+            border: 0;
+            border-radius: 6px;
+            background: #176b5b;
+            color: white;
+            cursor: pointer;
+        }
+
+        .delete-button {
+            background: #c0392b;
+        }
+
+        .cancel-button {
+            background: #68747a;
+        }
+
+        .table-box {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #e2e8e6;
+            text-align: left;
+        }
+
+        th {
+            background: #eaf3f0;
+        }
+
+        #message {
+            margin-top: 12px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Manage Doctors</h1>
+
+    <form id="doctorForm">
+        <h2 id="formTitle">Add Doctor</h2>
+
+        <div class="grid">
+            <div>
+                <label for="doctorName">Doctor Name</label>
+                <input id="doctorName" required>
+            </div>
+
+            <div>
+                <label for="email">Email</label>
+                <input id="email" type="email" required>
+            </div>
+
+            <div>
+                <label for="password">Password</label>
+                <input id="password" type="password" required>
+            </div>
+
+            <div>
+                <label for="phone">Phone</label>
+                <input id="phone">
+            </div>
+
+            <div>
+                <label for="specialization">Specialization</label>
+                <input id="specialization">
+            </div>
+
+            <div>
+                <label for="qualification">Qualification</label>
+                <input id="qualification">
+            </div>
+
+            <div>
+                <label for="experience">Experience (years)</label>
+                <input id="experience" type="number" min="0" value="0">
+            </div>
+
+            <div>
+                <label for="address">Address</label>
+                <input id="address">
+            </div>
+        </div>
+
+        <button type="submit" id="saveButton">Save Doctor</button>
+        <button type="button" id="cancelButton" class="cancel-button" hidden>
+            Cancel Edit
+        </button>
+        <p id="message"></p>
+    </form>
+
+    <div class="table-box">
+        <h2>Doctors List</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Specialization</th>
+                <th>Qualification</th>
+                <th>Experience</th>
+                <th>Address</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody id="doctorRows">
+            <tr><td colspan="9">Loading doctors...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="api-fetch.js"></script>
+    <script>
+    const doctorsApi = "http://127.0.0.1:8080/api/doctors";
+    let editingDoctorId = null;
+
+    function addCell(row, value) {
+        const cell = document.createElement("td");
+        cell.textContent = value ?? "";
+        row.appendChild(cell);
+    }
+
+    async function loadDoctors() {
+        const rows = document.getElementById("doctorRows");
+        rows.innerHTML = '<tr><td colspan="9">Loading doctors...</td></tr>';
+
+        try {
+            const response = await fetch(doctorsApi);
+            if (!response.ok) {
+                throw new Error("Could not load doctors");
+            }
+
+            const doctors = await response.json();
+            rows.innerHTML = "";
+
+            if (doctors.length === 0) {
+                rows.innerHTML = '<tr><td colspan="9">No doctors added yet.</td></tr>';
+                return;
+            }
+
+            doctors.forEach(function (doctor) {
+                const row = document.createElement("tr");
+
+                addCell(row, doctor.id);
+                addCell(row, doctor.doctorName);
+                addCell(row, doctor.email);
+                addCell(row, doctor.phone);
+                addCell(row, doctor.specialization);
+                addCell(row, doctor.qualification);
+                addCell(row, doctor.experience);
+                addCell(row, doctor.address);
+
+                const actions = document.createElement("td");
+
+                const editButton = document.createElement("button");
+                editButton.textContent = "Edit";
+                editButton.addEventListener("click", function () {
+                    startEditing(doctor);
+                });
+
+                const deleteButton = document.createElement("button");
+                deleteButton.textContent = "Delete";
+                deleteButton.className = "delete-button";
+                deleteButton.addEventListener("click", function () {
+                    deleteDoctor(doctor.id);
+                });
+
+                actions.appendChild(editButton);
+                actions.appendChild(deleteButton);
+                row.appendChild(actions);
+                rows.appendChild(row);
+            });
+        } catch (error) {
+            rows.innerHTML =
+                '<tr><td colspan="9">Could not connect to the backend.</td></tr>';
+        }
+    }
+
+    function startEditing(doctor) {
+        editingDoctorId = doctor.id;
+
+        document.getElementById("doctorName").value = doctor.doctorName || "";
+        document.getElementById("email").value = doctor.email || "";
+        document.getElementById("password").value = "";
+        document.getElementById("password").required = false;
+        document.getElementById("password").placeholder =
+            "Leave blank to keep current password";
+        document.getElementById("phone").value = doctor.phone || "";
+        document.getElementById("specialization").value =
+            doctor.specialization || "";
+        document.getElementById("qualification").value =
+            doctor.qualification || "";
+        document.getElementById("experience").value =
+            doctor.experience ?? 0;
+        document.getElementById("address").value = doctor.address || "";
+
+        document.getElementById("formTitle").textContent =
+            "Edit Doctor #" + doctor.id;
+        document.getElementById("saveButton").textContent = "Update Doctor";
+        document.getElementById("cancelButton").hidden = false;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetForm() {
+        document.getElementById("doctorForm").reset();
+        document.getElementById("experience").value = 0;
+
+        const password = document.getElementById("password");
+        password.required = true;
+        password.placeholder = "";
+
+        editingDoctorId = null;
+        document.getElementById("formTitle").textContent = "Add Doctor";
+        document.getElementById("saveButton").textContent = "Save Doctor";
+        document.getElementById("cancelButton").hidden = true;
+    }
+
+    async function deleteDoctor(id) {
+        if (!confirm("Delete doctor #" + id + "?")) {
+            return;
+        }
+
+        try {
+            const response = await fetch(doctorsApi + "/" + id, {
+                method: "DELETE"
+            });
+
+            if (!response.ok) {
+                throw new Error("Could not delete doctor");
+            }
+
+            document.getElementById("message").style.color = "green";
+            document.getElementById("message").textContent =
+                "Doctor deleted successfully.";
+            await loadDoctors();
+        } catch (error) {
+            document.getElementById("message").style.color = "red";
+            document.getElementById("message").textContent =
+                "Could not delete doctor.";
+        }
+    }
+
+    document.getElementById("doctorForm").addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const isEditing = editingDoctorId !== null;
+        const doctor = {
+            doctorName: document.getElementById("doctorName").value.trim(),
+            email: document.getElementById("email").value.trim(),
+            passwordHash: document.getElementById("password").value,
+            phone: document.getElementById("phone").value.trim(),
+            specialization: document.getElementById("specialization").value.trim(),
+            qualification: document.getElementById("qualification").value.trim(),
+            experience: Number(document.getElementById("experience").value || 0),
+            address: document.getElementById("address").value.trim()
+        };
+
+        const message = document.getElementById("message");
+        message.style.color = "#263238";
+        message.textContent = isEditing ? "Updating doctor..." : "Saving doctor...";
+
+        try {
+            const response = await fetch(
+                isEditing ? doctorsApi + "/" + editingDoctorId : doctorsApi,
+                {
+                    method: isEditing ? "PUT" : "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(doctor)
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Could not save doctor");
+            }
+
+            message.style.color = "green";
+            message.textContent = isEditing
+                ? "Doctor updated successfully."
+                : "Doctor saved successfully.";
+
+            resetForm();
+            await loadDoctors();
+        } catch (error) {
+            message.style.color = "red";
+            message.textContent =
+                "Could not save doctor. Check that the backend is running.";
+        }
+    });
+
+    document.getElementById("cancelButton").addEventListener("click", resetForm);
+    loadDoctors();
+</script>
+</body>
+</html>

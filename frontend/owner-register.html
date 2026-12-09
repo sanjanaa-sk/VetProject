@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Registration - VetHospital</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #e0f7fa, #e8f5e9);
+            padding: 20px;
+        }
+
+        .register-container {
+            width: 100%;
+            max-width: 450px;
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #176b5b;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 17px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+            color: #333;
+            font-size: 14px;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: #16856f;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 75px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: #16856f;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #116b59;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .login-link a {
+            color: #16856f;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="register-container">
+
+        <h2>Owner Registration</h2>
+        <p class="subtitle">Create your VetHospital account</p>
+
+        <form id="ownerRegisterForm">
+
+            <div class="form-group">
+                <label for="ownerName">Full Name</label>
+                <input
+                    type="text"
+                    id="ownerName"
+                    placeholder="Enter your full name"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Enter your email"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input
+                    type="tel"
+                    id="phone"
+                    placeholder="Enter your phone number"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="address">Address</label>
+                <textarea
+                    id="address"
+                    placeholder="Enter your address"
+                    required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Create a password"
+                    minlength="8"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input
+                    type="password"
+                    id="confirmPassword"
+                    placeholder="Confirm your password"
+                    required>
+            </div>
+
+            <button type="submit">Register</button>
+
+            <p id="message"></p>
+
+        </form>
+
+        <p class="login-link">
+            Already have an account?
+            <a href="owner-login.html">Login</a>
+        </p>
+
+    </div>
+
+    <script src="api-fetch.js"></script>
+    <script>
+        document.getElementById("ownerRegisterForm")
+        .addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const name = document.getElementById("ownerName").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const phone = document.getElementById("phone").value.trim();
+            const address = document.getElementById("address").value.trim();
+            const password = document.getElementById("password").value;
+            const confirmPassword = document.getElementById("confirmPassword").value;
+
+            const message = document.getElementById("message");
+
+            if (password.length < 8) {
+                message.style.color = "red";
+                message.textContent = "Password must contain at least 8 characters.";
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                message.style.color = "red";
+                message.textContent = "Passwords do not match.";
+                return;
+            }
+
+            const ownerData = {
+                ownerName: name,
+                email: email,
+                phone: phone,
+                address: address,
+                passwordHash: password
+            };
+
+            try {
+                const response = await fetch(
+                    "http://127.0.0.1:8080/api/owners",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(ownerData)
+                    }
+                );
+
+                if (response.ok) {
+                    message.style.color = "green";
+                    message.textContent =
+                        "Registration successful! Please login.";
+
+                    this.reset();
+
+                    setTimeout(function() {
+                        window.location.href = "owner-login.html";
+                    }, 1200);
+
+                } else {
+                    message.style.color = "red";
+                    message.textContent = "Registration failed!";
+                }
+
+            } catch (error) {
+                message.style.color = "red";
+                message.textContent = "Unable to connect to server!";
+                console.error("Registration error:", error);
+            }
+
+        });
+    </script>
+
+</body>
+</html>

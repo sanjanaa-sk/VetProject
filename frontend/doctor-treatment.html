@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Treatment Details - VetHospital</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f8f5;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        h2 {
+            color: #176b45;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #00000015;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        textarea {
+            min-height: 90px;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 11px 20px;
+            background: #176b45;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #176b45;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <a class="back" href="doctor-dashboard.html">
+            ← Back to Dashboard
+        </a>
+
+        <h2>Treatment Details</h2>
+
+        <div class="card">
+            <form id="treatmentForm">
+                <label for="animalId">Animal ID</label>
+                <input
+                    type="number"
+                    id="animalId"
+                    min="1"
+                    placeholder="Enter the numeric Animal ID"
+                    required
+                >
+
+                <label for="doctorName">Doctor Name</label>
+                <input
+                    type="text"
+                    id="doctorName"
+                    placeholder="Enter doctor name"
+                    required
+                >
+
+                <label for="diagnosis">Diagnosis</label>
+                <textarea
+                    id="diagnosis"
+                    placeholder="Enter diagnosis"
+                    required
+                ></textarea>
+
+                <label for="treatment">Treatment Given</label>
+                <textarea
+                    id="treatment"
+                    placeholder="Enter treatment details"
+                    required
+                ></textarea>
+
+                <label for="medicines">Medicines Prescribed</label>
+                <textarea
+                    id="medicines"
+                    placeholder="Enter medicines"
+                ></textarea>
+
+                <label for="visitDate">Visit Date</label>
+                <input type="date" id="visitDate" required>
+
+                <button type="submit">Save Treatment</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="api-fetch.js"></script>
+    <script>
+        document.getElementById("treatmentForm")
+            .addEventListener("submit", async function(event) {
+                event.preventDefault();
+
+                const animalId = Number(
+                    document.getElementById("animalId").value
+                );
+
+                const record = {
+                    doctorName:
+                        document.getElementById("doctorName").value.trim(),
+                    diagnosis:
+                        document.getElementById("diagnosis").value.trim(),
+                    treatment:
+                        document.getElementById("treatment").value.trim(),
+                    prescription:
+                        document.getElementById("medicines").value.trim(),
+                    visitDate:
+                        document.getElementById("visitDate").value
+                };
+
+                try {
+                    const response = await fetch(
+                        `http://127.0.0.1:8080/api/medical-records/animal/${animalId}`,
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify(record)
+                        }
+                    );
+
+                    if (!response.ok) {
+                        throw new Error("Could not save treatment.");
+                    }
+
+                    alert("Treatment saved successfully!");
+                    document.getElementById("treatmentForm").reset();
+                } catch (error) {
+                    alert(
+                        "Could not save treatment. Check the Animal ID and backend."
+                    );
+                }
+            });
+    </script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animal Details - VetHospital</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f6f5;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h2 {
+            color: #176b5b;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        .table-container {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            overflow-x: auto;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+        }
+
+        table {
+            width: 100%;
+            min-width: 750px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #176b5b;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f4faf8;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 20px;
+            background: #16836d;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>🐾 Animal Details</h2>
+        <p class="subtitle">View registered animal information.</p>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Animal ID</th>
+                        <th>Animal Name</th>
+                        <th>Animal Type</th>
+                        <th>Breed</th>
+                        <th>Age</th>
+                        <th>Owner Name</th>
+                        <th>Gender</th>
+                    </tr>
+                </thead>
+
+                <tbody id="animalList">
+                    <tr>
+                        <td colspan="7">Loading animals...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <a href="doctor-dashboard.html" class="back">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <script src="api-fetch.js"></script>
+    <script>
+        async function loadAnimals() {
+            const animalList = document.getElementById("animalList");
+
+            try {
+                const response = await fetch(
+                    "http://127.0.0.1:8080/api/animals"
+                );
+
+                if (!response.ok) {
+                    throw new Error("Could not load animals.");
+                }
+
+                const animals = await response.json();
+                animalList.replaceChildren();
+
+                if (animals.length === 0) {
+                    const row = document.createElement("tr");
+                    const cell = document.createElement("td");
+
+                    cell.colSpan = 7;
+                    cell.textContent = "No animals found.";
+
+                    row.appendChild(cell);
+                    animalList.appendChild(row);
+                    return;
+                }
+
+                animals.forEach(function(animal) {
+                    const row = document.createElement("tr");
+
+                    const values = [
+                        animal.id,
+                        animal.animalName,
+                        animal.species,
+                        animal.breed,
+                        animal.age + " years",
+                        animal.ownerName || "",
+                        animal.gender
+                    ];
+
+                    values.forEach(function(value) {
+                        const cell = document.createElement("td");
+                        cell.textContent = value ?? "";
+                        row.appendChild(cell);
+                    });
+
+                    animalList.appendChild(row);
+                });
+            } catch (error) {
+                animalList.replaceChildren();
+
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+
+                cell.colSpan = 7;
+                cell.textContent =
+                    "Could not load animals. Check that the backend is running.";
+
+                row.appendChild(cell);
+                animalList.appendChild(row);
+            }
+        }
+
+        loadAnimals();
+    </script>
+</body>
+</html>

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Owners - VetHospital</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7f6;
+            margin: 0;
+            padding: 24px;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1, h2 {
+            color: #176b5b;
+        }
+
+        form, .table-box {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px #00000012;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px;
+            border: 1px solid #ccd5d2;
+            border-radius: 6px;
+        }
+
+        button {
+            margin: 12px 5px 0 0;
+            padding: 9px 13px;
+            border: 0;
+            border-radius: 6px;
+            background: #176b5b;
+            color: white;
+            cursor: pointer;
+        }
+
+        .delete-button {
+            background: #c0392b;
+        }
+
+        .cancel-button {
+            background: #68747a;
+        }
+
+        .table-box {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #e2e8e6;
+            text-align: left;
+        }
+
+        th {
+            background: #eaf3f0;
+        }
+
+        #message {
+            margin-top: 12px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Manage Owners</h1>
+
+    <form id="ownerForm">
+        <h2 id="formTitle">Add Owner</h2>
+
+        <div class="grid">
+            <div>
+                <label for="ownerName">Owner Name</label>
+                <input id="ownerName" required>
+            </div>
+
+            <div>
+                <label for="email">Email</label>
+                <input id="email" type="email" required>
+            </div>
+
+            <div>
+                <label for="phone">Phone</label>
+                <input id="phone">
+            </div>
+
+            <div>
+                <label for="address">Address</label>
+                <input id="address">
+            </div>
+
+            <div>
+                <label for="password">Password (for new owner)</label>
+                <input id="password" type="password" required>
+            </div>
+        </div>
+
+        <button type="submit" id="saveButton">Save Owner</button>
+        <button type="button" id="cancelButton" class="cancel-button" hidden>
+            Cancel Edit
+        </button>
+        <p id="message"></p>
+    </form>
+
+    <div class="table-box">
+        <h2>Owners List</h2>
+
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Owner Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Address</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody id="ownerRows">
+            <tr><td colspan="6">Loading owners...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="api-fetch.js"></script>
+    <script>
+    const ownersApi = "http://127.0.0.1:8080/api/owners";
+    let editingOwnerId = null;
+    let owners = [];
+
+    async function loadOwners() {
+        const rows = document.getElementById("ownerRows");
+        rows.innerHTML = '<tr><td colspan="6">Loading owners...</td></tr>';
+
+        try {
+            const response = await fetch(ownersApi);
+
+            if (!response.ok) {
+                throw new Error("Could not load owners");
+            }
+
+            owners = await response.json();
+            rows.innerHTML = "";
+
+            if (owners.length === 0) {
+                rows.innerHTML =
+                    '<tr><td colspan="6">No owners registered yet.</td></tr>';
+                return;
+            }
+
+            owners.forEach(function (owner) {
+                const row = document.createElement("tr");
+
+                [
+                    owner.id,
+                    owner.ownerName,
+                    owner.email,
+                    owner.phone,
+                    owner.address
+                ].forEach(function (value) {
+                    const cell = document.createElement("td");
+                    cell.textContent = value ?? "";
+                    row.appendChild(cell);
+                });
+
+                const actions = document.createElement("td");
+
+                const editButton = document.createElement("button");
+                editButton.textContent = "Edit";
+                editButton.addEventListener("click", function () {
+                    startEditing(owner);
+                });
+
+                const deleteButton = document.createElement("button");
+                deleteButton.textContent = "Delete";
+                deleteButton.className = "delete-button";
+                deleteButton.addEventListener("click", function () {
+                    deleteOwner(owner.id);
+                });
+
+                actions.appendChild(editButton);
+                actions.appendChild(deleteButton);
+                row.appendChild(actions);
+                rows.appendChild(row);
+            });
+        } catch (error) {
+            rows.innerHTML =
+                '<tr><td colspan="6">Could not connect to the backend.</td></tr>';
+        }
+    }
+
+    function startEditing(owner) {
+        editingOwnerId = owner.id;
+
+        document.getElementById("ownerName").value = owner.ownerName || "";
+        document.getElementById("email").value = owner.email || "";
+        document.getElementById("phone").value = owner.phone || "";
+        document.getElementById("address").value = owner.address || "";
+
+        const password = document.getElementById("password");
+        password.value = "";
+        password.required = false;
+        password.placeholder = "Leave blank to keep current password";
+
+        document.getElementById("formTitle").textContent =
+            "Edit Owner #" + owner.id;
+        document.getElementById("saveButton").textContent = "Update Owner";
+        document.getElementById("cancelButton").hidden = false;
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetForm() {
+        document.getElementById("ownerForm").reset();
+
+        const password = document.getElementById("password");
+        password.required = true;
+        password.placeholder = "";
+
+        editingOwnerId = null;
+        document.getElementById("formTitle").textContent = "Add Owner";
+        document.getElementById("saveButton").textContent = "Save Owner";
+        document.getElementById("cancelButton").hidden = true;
+    }
+
+    async function deleteOwner(id) {
+        if (!confirm("Delete owner #" + id + "?")) {
+            return;
+        }
+
+        const message = document.getElementById("message");
+
+        try {
+            const response = await fetch(ownersApi + "/" + id, {
+                method: "DELETE"
+            });
+
+            if (!response.ok) {
+                throw new Error("Could not delete owner");
+            }
+
+            message.style.color = "green";
+            message.textContent = "Owner deleted successfully.";
+            await loadOwners();
+        } catch (error) {
+            message.style.color = "red";
+            message.textContent =
+                "Could not delete owner. This owner may have linked animals or records.";
+        }
+    }
+
+    document.getElementById("ownerForm").addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const isEditing = editingOwnerId !== null;
+        const owner = {
+            ownerName: document.getElementById("ownerName").value.trim(),
+            email: document.getElementById("email").value.trim(),
+            phone: document.getElementById("phone").value.trim(),
+            address: document.getElementById("address").value.trim()
+        };
+
+        if (!isEditing) {
+            owner.passwordHash = document.getElementById("password").value;
+        }
+
+        const message = document.getElementById("message");
+        message.style.color = "#263238";
+        message.textContent = isEditing ? "Updating owner..." : "Saving owner...";
+
+        try {
+            const response = await fetch(
+                isEditing ? ownersApi + "/" + editingOwnerId : ownersApi,
+                {
+                    method: isEditing ? "PUT" : "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(owner)
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Could not save owner");
+            }
+
+            message.style.color = "green";
+            message.textContent = isEditing
+                ? "Owner updated successfully."
+                : "Owner saved successfully.";
+
+            resetForm();
+            await loadOwners();
+        } catch (error) {
+            message.style.color = "red";
+            message.textContent =
+                "Could not save owner. Check that the backend is running.";
+        }
+    });
+
+    document.getElementById("cancelButton").addEventListener("click", resetForm);
+    loadOwners();
+</script>
+</body>
+</html>

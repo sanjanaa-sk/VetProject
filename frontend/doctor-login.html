@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Login - VetHospital</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #e7f5f1, #c4e6dc);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            background: white;
+            padding: 35px;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #176b60;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #176b60;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: #176b60;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #105247;
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 22px;
+        }
+
+        .links a {
+            display: block;
+            color: #176b60;
+            text-decoration: none;
+            margin-top: 12px;
+        }
+
+        .links a:hover {
+            text-decoration: underline;
+        }
+
+        #message {
+            color: #c62828;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <h1>👨‍⚕️ Doctor Login</h1>
+
+        <p class="subtitle">Welcome to Veterinary Hospital</p>
+
+        <form id="doctorLoginForm">
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Enter your email"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter your password"
+                    required
+                >
+            </div>
+
+            <button type="submit">Login</button>
+
+            <p id="message"></p>
+
+        </form>
+
+        <div class="links">
+            <a href="index.html">Back to Home</a>
+        </div>
+
+    </div>
+
+   <script src="api-fetch.js"></script>
+    <script>
+    document.getElementById("doctorLoginForm")
+        .addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+            const message = document.getElementById("message");
+
+            message.textContent = "Checking login...";
+
+            try {
+                const response = await fetch(
+                    "http://127.0.0.1:8080/api/doctors/login",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            email: email,
+                            password: password
+                        })
+                    }
+                );
+
+                const result = await response.json();
+
+                if (response.ok && result.success === true) {
+                    localStorage.setItem("doctorId", result.doctorId);
+                    message.style.color = "green";
+                    message.textContent = "Login successful!";
+
+                    setTimeout(function() {
+                        window.location.href = "doctor-dashboard.html";
+                    }, 700);
+                } else {
+                    message.style.color = "red";
+                    message.textContent =
+                        result.message || "Invalid email or password.";
+                }
+            } catch (error) {
+                message.style.color = "red";
+                message.textContent = "Unable to connect to the server.";
+            }
+        });
+</script>
+
+</body>
+</html>

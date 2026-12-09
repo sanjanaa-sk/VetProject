@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VetHospital Management System</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #e7f5f1, #c4e6dc);
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: #176b60;
+            color: white;
+            text-align: center;
+            padding: 30px 15px;
+        }
+
+        header h1 {
+            margin-bottom: 10px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: auto;
+            padding: 40px 0;
+            text-align: center;
+        }
+
+        .container h2 {
+            color: #176b60;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            color: #555;
+            margin-bottom: 35px;
+            line-height: 1.6;
+        }
+
+        .login-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 22px;
+        }
+
+        .login-card {
+            background: white;
+            padding: 35px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: 0.3s;
+        }
+
+        .login-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .login-card .icon {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        .login-card h3 {
+            color: #176b60;
+            margin-bottom: 12px;
+        }
+
+        .login-card p {
+            color: #666;
+            margin-bottom: 22px;
+            line-height: 1.5;
+        }
+
+        .login-card a {
+            display: inline-block;
+            background: #176b60;
+            color: white;
+            padding: 11px 25px;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        .login-card a:hover {
+            background: #105247;
+        }
+
+        footer {
+            background: #176b60;
+            color: white;
+            text-align: center;
+            padding: 18px;
+            margin-top: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>🐾 VetHospital Management System</h1>
+    <p>Complete Veterinary Hospital Management Solution</p>
+</header>
+
+<div class="container">
+
+    <h2>Welcome to VetHospital</h2>
+
+    <p class="description">
+        Manage veterinary healthcare services, appointments,
+        animal records and hospital activities in one place.
+        Please select your login category.
+    </p>
+
+    <div class="login-options">
+
+        <div class="login-card">
+            <div class="icon">👨‍💼</div>
+            <h3>Administrator</h3>
+            <p>Manage doctors, owners, animals, appointments and billing.</p>
+            <a href="admin-login.html">Admin Login</a>
+        </div>
+
+        <div class="login-card">
+            <div class="icon">👨‍⚕️</div>
+            <h3>Veterinary Doctor</h3>
+            <p>Manage appointments, medical records and animal treatments.</p>
+            <a href="doctor-login.html">Doctor Login</a>
+        </div>
+
+        <div class="login-card">
+            <div class="icon">🐶</div>
+            <h3>Animal Owner</h3>
+            <p>Register animals, book appointments and view medical records.</p>
+            <a href="owner-login.html">Owner Login</a>
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+    <p>© 2026 VetHospital Management System</p>
+</footer>
+
+</body>
+</html>

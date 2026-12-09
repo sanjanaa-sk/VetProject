@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Dashboard - VetHospital</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f6f5;
+        }
+
+        header {
+            background: #176b5b;
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header a {
+            background: #e45b5b;
+            color: white;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+        }
+
+        .welcome {
+            padding: 30px;
+        }
+
+        .welcome h1 {
+            color: #176b5b;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #666;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            padding: 0 30px 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .stat-card h2 {
+            color: #176b5b;
+            margin-bottom: 10px;
+        }
+
+        .stat-card p {
+            color: #777;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 22px;
+            padding: 10px 30px 35px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .emoji {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .card h3 {
+            color: #176b5b;
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 18px;
+        }
+
+        .card a {
+            display: inline-block;
+            background: #16836d;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        footer {
+            background: #176b5b;
+            color: white;
+            text-align: center;
+            padding: 18px;
+        }
+
+        @media(max-width: 600px) {
+            .welcome {
+                padding: 22px;
+            }
+
+            .stats, .dashboard {
+                padding-left: 18px;
+                padding-right: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>🐾 VetHospital</h2>
+    <a href="doctor-treatment.html">Logout</a>
+</header>
+
+<section class="welcome">
+    <h1>Welcome, Doctor!</h1>
+    <p>Manage your veterinary hospital activities.</p>
+</section>
+
+<section class="stats">
+
+    <div class="stat-card">
+        <h2>12</h2>
+        <p>Total Appointments</p>
+    </div>
+
+    <div class="stat-card">
+        <h2>08</h2>
+        <p>Today's Appointments</p>
+    </div>
+
+    <div class="stat-card">
+        <h2>25</h2>
+        <p>Total Animals</p>
+    </div>
+
+    <div class="stat-card">
+        <h2>05</h2>
+        <p>Pending Appointments</p>
+    </div>
+
+</section>
+
+<section class="dashboard">
+
+    <div class="card">
+        <div class="emoji">📅</div>
+        <h3>Appointments</h3>
+        <p>View and manage appointments.</p>
+        <a href="doctor-appointments.html">View Appointments</a>
+    </div>
+
+    <div class="card">
+        <div class="emoji">👥</div>
+        <h3>Animal Owners</h3>
+        <p>View registered animal owners.</p>
+        <a href="doctor-owners.html">View Owners</a>
+    </div>
+
+    <div class="card">
+        <div class="emoji">🐶</div>
+        <h3>Animal Details</h3>
+        <p>View animal information.</p>
+        <a href="doctor-animals.html">View Animals</a>
+    </div>
+
+    <div class="card">
+        <div class="emoji">🩺</div>
+        <h3>Medical Records</h3>
+        <p>Manage animal medical records.</p>
+        <a href="doctor-medical-records.html">Manage Records</a>
+    </div>
+
+    <div class="card">
+        <div class="emoji">💊</div>
+        <h3>Treatment Details</h3>
+        <p>Manage treatment information.</p>
+        <a href="doctor-treatment.html">View Treatments</a>
+    </div>
+
+    <div class="card">
+        <div class="emoji">👨‍⚕️</div>
+        <h3>Doctor Profile</h3>
+        <p>View your professional details.</p>
+        <a href="doctor-profile.html">My Profile</a>
+    </div>
+
+</section>
+
+<footer>
+    © 2026 Veterinary Hospital Management System
+</footer>
+
+    <script src="api-fetch.js"></script>
+</body>
+</html>

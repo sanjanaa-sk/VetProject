@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing Management - VetHospital</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f7;
+            padding: 25px;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h2, h3 {
+            color: #176b60;
+            margin-bottom: 16px;
+        }
+
+        form {
+            background: #f7faf9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-top: 12px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px;
+            margin-top: 6px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 9px 13px;
+            margin: 12px 5px 0 0;
+            border: none;
+            border-radius: 5px;
+            background: #176b60;
+            color: white;
+            cursor: pointer;
+        }
+
+        .delete-button {
+            background: #c0392b;
+        }
+
+        .cancel-button {
+            background: #68747a;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 11px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #176b60;
+            color: white;
+        }
+
+        .paid {
+            color: green;
+            font-weight: bold;
+        }
+
+        .unpaid {
+            color: #c0392b;
+            font-weight: bold;
+        }
+
+        #message {
+            margin-top: 12px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 25px;
+            color: #176b60;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Billing Management</h2>
+
+    <form id="billingForm">
+        <h3 id="formTitle">Generate New Bill</h3>
+
+        <label for="ownerName">Owner Name</label>
+        <input type="text" id="ownerName" required>
+
+        <label for="animalName">Animal Name</label>
+        <input type="text" id="animalName" required>
+
+        <label for="consultationFee">Consultation Fee (₹)</label>
+        <input type="number" id="consultationFee" min="0" step="0.01" value="0" required>
+
+        <label for="medicineFee">Medicine Fee (₹)</label>
+        <input type="number" id="medicineFee" min="0" step="0.01" value="0" required>
+
+        <label for="paymentStatus">Payment Status</label>
+        <select id="paymentStatus" required>
+            <option value="">Select Status</option>
+            <option value="Paid">Paid</option>
+            <option value="Unpaid">Unpaid</option>
+        </select>
+
+        <label for="billDate">Bill Date</label>
+        <input type="date" id="billDate" required>
+
+        <button type="submit" id="saveButton">Generate Bill</button>
+        <button type="button" id="cancelButton" class="cancel-button" hidden>
+            Cancel Edit
+        </button>
+
+        <p id="message"></p>
+    </form>
+
+    <h3>Billing Records</h3>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+            <tr>
+                <th>Bill ID</th>
+                <th>Owner</th>
+                <th>Animal</th>
+                <th>Consultation Fee</th>
+                <th>Medicine Fee</th>
+                <th>Total Amount</th>
+                <th>Status</th>
+                <th>Bill Date</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody id="billingTable">
+            <tr><td colspan="9">Loading bills...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <a href="admin-dashboard.html" class="back">← Back to Admin Dashboard</a>
+</div>
+
+<script src="api-fetch.js"></script>
+    <script>
+    const billsApi = "http://127.0.0.1:8080/api/bills";
+    let editingBillId = null;
+
+    function todayAsDate() {
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, "0");
+        const day = String(today.getDate()).padStart(2, "0");
+        return year + "-" + month + "-" + day;
+    }
+
+    function resetForm() {
+        document.getElementById("billingForm").reset();
+        document.getElementById("consultationFee").value = 0;
+        document.getElementById("medicineFee").value = 0;
+        document.getElementById("billDate").value = todayAsDate();
+
+        editingBillId = null;
+        document.getElementById("formTitle").textContent = "Generate New Bill";
+        document.getElementById("saveButton").textContent = "Generate Bill";
+        document.getElementById("cancelButton").hidden = true;
+    }
+
+    function addCell(row, value) {
+        const cell = document.createElement("td");
+        cell.textContent = value ?? "";
+        row.appendChild(cell);
+        return cell;
+    }
+
+    async function loadBills() {
+        const table = document.getElementById("billingTable");
+        table.innerHTML = '<tr><td colspan="9">Loading bills...</td></tr>';
+
+        try {
+            const response = await fetch(billsApi);
+
+            if (!response.ok) {
+                throw new Error("Could not load bills");
+            }
+
+            const bills = await response.json();
+            table.innerHTML = "";
+
+            if (bills.length === 0) {
+                table.innerHTML = '<tr><td colspan="9">No bills found.</td></tr>';
+                return;
+            }
+
+            bills.forEach(function (bill) {
+                const row = document.createElement("tr");
+
+                addCell(row, bill.id);
+                addCell(row, bill.ownerName);
+                addCell(row, bill.animalName);
+                addCell(row, "₹" + Number(bill.consultationFee || 0).toFixed(2));
+                addCell(row, "₹" + Number(bill.medicineFee || 0).toFixed(2));
+                addCell(row, "₹" + Number(bill.totalAmount || 0).toFixed(2));
+
+                const statusCell = addCell(row, bill.paymentStatus);
+                statusCell.className =
+                    String(bill.paymentStatus).toLowerCase() === "paid"
+                        ? "paid"
+                        : "unpaid";
+
+                addCell(row, bill.billDate);
+
+                const actionsCell = document.createElement("td");
+
+                const editButton = document.createElement("button");
+                editButton.textContent = "Edit";
+                editButton.addEventListener("click", function () {
+                    startEditing(bill);
+                });
+
+                const deleteButton = document.createElement("button");
+                deleteButton.textContent = "Delete";
+                deleteButton.className = "delete-button";
+                deleteButton.addEventListener("click", function () {
+                    deleteBill(bill.id);
+                });
+
+                actionsCell.appendChild(editButton);
+                actionsCell.appendChild(deleteButton);
+                row.appendChild(actionsCell);
+
+                table.appendChild(row);
+            });
+        } catch (error) {
+            table.innerHTML =
+                '<tr><td colspan="9">Could not connect to backend. Check that it is running.</td></tr>';
+        }
+    }
+
+    function startEditing(bill) {
+        editingBillId = bill.id;
+
+        document.getElementById("ownerName").value = bill.ownerName || "";
+        document.getElementById("animalName").value = bill.animalName || "";
+        document.getElementById("consultationFee").value =
+            bill.consultationFee ?? 0;
+        document.getElementById("medicineFee").value =
+            bill.medicineFee ?? 0;
+        document.getElementById("paymentStatus").value =
+            bill.paymentStatus || "";
+        document.getElementById("billDate").value =
+            bill.billDate || todayAsDate();
+
+        document.getElementById("formTitle").textContent =
+            "Edit Bill #" + bill.id;
+        document.getElementById("saveButton").textContent = "Update Bill";
+        document.getElementById("cancelButton").hidden = false;
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function deleteBill(id) {
+        if (!confirm("Delete bill #" + id + "?")) {
+            return;
+        }
+
+        try {
+            const response = await fetch(billsApi + "/" + id, {
+                method: "DELETE"
+            });
+
+            if (!response.ok) {
+                throw new Error("Could not delete bill");
+            }
+
+            document.getElementById("message").style.color = "green";
+            document.getElementById("message").textContent =
+                "Bill deleted successfully.";
+
+            await loadBills();
+        } catch (error) {
+            document.getElementById("message").style.color = "red";
+            document.getElementById("message").textContent =
+                "Could not delete bill.";
+        }
+    }
+
+    document.getElementById("billingForm").addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const consultationFee = Number(
+            document.getElementById("consultationFee").value
+        );
+        const medicineFee = Number(
+            document.getElementById("medicineFee").value
+        );
+
+        const bill = {
+            ownerName: document.getElementById("ownerName").value.trim(),
+            animalName: document.getElementById("animalName").value.trim(),
+            consultationFee: consultationFee,
+            medicineFee: medicineFee,
+            totalAmount: consultationFee + medicineFee,
+            paymentStatus: document.getElementById("paymentStatus").value,
+            billDate: document.getElementById("billDate").value
+        };
+
+        const message = document.getElementById("message");
+        message.style.color = "#263238";
+        message.textContent = editingBillId === null
+            ? "Saving bill..."
+            : "Updating bill...";
+
+        const isEditing = editingBillId !== null;
+        const url = isEditing ? billsApi + "/" + editingBillId : billsApi;
+        const method = isEditing ? "PUT" : "POST";
+
+        try {
+            const response = await fetch(url, {
+                method: method,
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(bill)
+            });
+
+            if (!response.ok) {
+                throw new Error("Could not save bill");
+            }
+
+            message.style.color = "green";
+            message.textContent = isEditing
+                ? "Bill updated successfully."
+                : "Bill saved successfully.";
+
+            resetForm();
+            await loadBills();
+        } catch (error) {
+            message.style.color = "red";
+            message.textContent =
+                "Could not save bill. Check that the backend is running.";
+        }
+    });
+
+    document.getElementById("cancelButton").addEventListener("click", function () {
+        resetForm();
+    });
+
+    document.getElementById("billDate").value = todayAsDate();
+    loadBills();
+</script>
+</body>
+</html>

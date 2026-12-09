@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Appointments - VetHospital</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f6f5;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h2 {
+            color: #176b5b;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        .table-container {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            overflow-x: auto;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+        }
+
+        table {
+            width: 100%;
+            min-width: 750px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #176b5b;
+            color: white;
+        }
+
+        .pending {
+            color: #b7791f;
+            font-weight: bold;
+        }
+
+        .approved {
+            color: #16836d;
+            font-weight: bold;
+        }
+
+        .completed {
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        .cancelled {
+            color: #c0392b;
+            font-weight: bold;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 20px;
+            background: #16836d;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>📅 Doctor Appointments</h2>
+
+        <p class="subtitle">
+            View animal appointment requests.
+        </p>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Owner Name</th>
+                        <th>Animal Name</th>
+                        <th>Animal Type</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="appointmentList">
+                    <tr>
+                        <td colspan="6">Loading appointments...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <a href="doctor-dashboard.html" class="back">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <script src="api-fetch.js"></script>
+    <script>
+        async function loadAppointments() {
+            const appointmentList =
+                document.getElementById("appointmentList");
+
+            try {
+                const response = await fetch(
+                    "http://127.0.0.1:8080/api/appointments"
+                );
+
+                if (!response.ok) {
+                    throw new Error("Could not load appointments.");
+                }
+
+                const appointments = await response.json();
+                appointmentList.replaceChildren();
+
+                if (appointments.length === 0) {
+                    const row = document.createElement("tr");
+                    const cell = document.createElement("td");
+
+                    cell.colSpan = 6;
+                    cell.textContent = "No appointments found.";
+
+                    row.appendChild(cell);
+                    appointmentList.appendChild(row);
+                    return;
+                }
+
+                appointments.forEach(function(appointment) {
+                    const row = document.createElement("tr");
+                    const dateTime =
+                        new Date(appointment.appointmentDate);
+
+                    const values = [
+                        appointment.ownerName || "",
+                        appointment.animalName || "",
+                        "-",
+                        dateTime.toLocaleDateString(),
+                        dateTime.toLocaleTimeString([], {
+                            hour: "2-digit",
+                            minute: "2-digit"
+                        })
+                    ];
+
+                    values.forEach(function(value) {
+                        const cell = document.createElement("td");
+                        cell.textContent = value;
+                        row.appendChild(cell);
+                    });
+
+                    const statusCell = document.createElement("td");
+                    const statusText = appointment.status || "PENDING";
+
+                    statusCell.textContent =
+                        statusText.charAt(0).toUpperCase() +
+                        statusText.slice(1).toLowerCase();
+                    statusCell.className = statusText.toLowerCase();
+
+                    row.appendChild(statusCell);
+                    appointmentList.appendChild(row);
+                });
+            } catch (error) {
+                appointmentList.replaceChildren();
+
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+
+                cell.colSpan = 6;
+                cell.textContent =
+                    "Could not load appointments. Check that the backend is running.";
+
+                row.appendChild(cell);
+                appointmentList.appendChild(row);
+            }
+        }
+
+        loadAppointments();
+    </script>
+</body>
+</html>

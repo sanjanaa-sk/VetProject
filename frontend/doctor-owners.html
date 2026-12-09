@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animal Owners - VetHospital</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f6f5;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h2 {
+            color: #176b5b;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        .table-container {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            overflow-x: auto;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+        }
+
+        table {
+            width: 100%;
+            min-width: 650px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #176b5b;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f4faf8;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 20px;
+            background: #16836d;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>👥 Animal Owners</h2>
+
+        <p class="subtitle">
+            View registered animal owner information.
+        </p>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Owner ID</th>
+                        <th>Owner Name</th>
+                        <th>Email</th>
+                        <th>Phone Number</th>
+                        <th>Address</th>
+                    </tr>
+                </thead>
+
+                <tbody id="ownerList">
+                    <tr>
+                        <td colspan="5">Loading owners...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <a href="doctor-dashboard.html" class="back">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <script src="api-fetch.js"></script>
+    <script>
+        async function loadOwners() {
+            const ownerList = document.getElementById("ownerList");
+
+            try {
+                const response = await fetch(
+                    "http://127.0.0.1:8080/api/owners"
+                );
+
+                if (!response.ok) {
+                    throw new Error("Could not load owners.");
+                }
+
+                const owners = await response.json();
+                ownerList.replaceChildren();
+
+                if (owners.length === 0) {
+                    const row = document.createElement("tr");
+                    const cell = document.createElement("td");
+
+                    cell.colSpan = 5;
+                    cell.textContent = "No owners found.";
+
+                    row.appendChild(cell);
+                    ownerList.appendChild(row);
+                    return;
+                }
+
+                owners.forEach(function(owner) {
+                    const row = document.createElement("tr");
+
+                    const values = [
+                        "OWN" + String(owner.id).padStart(3, "0"),
+                        owner.ownerName || "",
+                        owner.email || "",
+                        owner.phone || "",
+                        owner.address || ""
+                    ];
+
+                    values.forEach(function(value) {
+                        const cell = document.createElement("td");
+                        cell.textContent = value;
+                        row.appendChild(cell);
+                    });
+
+                    ownerList.appendChild(row);
+                });
+            } catch (error) {
+                ownerList.replaceChildren();
+
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+
+                cell.colSpan = 5;
+                cell.textContent =
+                    "Could not load owners. Check that the backend is running.";
+
+                row.appendChild(cell);
+                ownerList.appendChild(row);
+            }
+        }
+
+        loadOwners();
+    </script>
+</body>
+</html>

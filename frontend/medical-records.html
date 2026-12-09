@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Records - VetHospital</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f7f8;
+            color: #263238;
+        }
+
+        header {
+            background: #087f8c;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            background: #05636d;
+            padding: 10px 16px;
+            border-radius: 6px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 35px auto;
+        }
+
+        h1 {
+            color: #087f8c;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #607d8b;
+            margin-bottom: 25px;
+        }
+
+        .record-card {
+            background: white;
+            padding: 22px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid #087f8c;
+        }
+
+        .record-card h2 {
+            color: #087f8c;
+            margin-bottom: 15px;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .detail {
+            background: #f3f7f8;
+            padding: 13px;
+            border-radius: 7px;
+        }
+
+        .detail strong {
+            display: block;
+            color: #607d8b;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+
+        .detail span {
+            font-weight: bold;
+        }
+
+        .empty {
+            display: none;
+            background: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px;
+            color: #607d8b;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                width: 94%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h2>🐾 VetHospital</h2>
+        <a href="owner-dashboard.html">Back to Dashboard</a>
+    </header>
+
+    <div class="container">
+        <h1>Medical Records</h1>
+        <p class="subtitle">
+            View your animals' medical history and treatment details.
+        </p>
+
+        <div id="recordList"></div>
+        <div class="empty" id="emptyMessage"></div>
+    </div>
+
+    <footer>© 2026 VetHospital Management System</footer>
+
+    <script src="api-fetch.js"></script>
+    <script>
+        async function loadMedicalRecords() {
+            const ownerId = localStorage.getItem("ownerId");
+            const recordList = document.getElementById("recordList");
+            const emptyMessage = document.getElementById("emptyMessage");
+
+            if (!ownerId) {
+                emptyMessage.textContent =
+                    "Please login to view medical records.";
+                emptyMessage.style.display = "block";
+                return;
+            }
+
+            try {
+                const response = await fetch(
+                    `http://127.0.0.1:8080/api/medical-records/owner/${ownerId}`
+                );
+
+                if (!response.ok) {
+                    throw new Error("Could not load medical records.");
+                }
+
+                const records = await response.json();
+
+                if (records.length === 0) {
+                    emptyMessage.textContent = "No medical records found.";
+                    emptyMessage.style.display = "block";
+                    return;
+                }
+
+                emptyMessage.style.display = "none";
+
+                records.forEach(function(record) {
+                    const card = document.createElement("div");
+                    card.className = "record-card";
+
+                    const heading = document.createElement("h2");
+                    heading.textContent = "🐾 " + record.animalName;
+                    card.appendChild(heading);
+
+                    const details = document.createElement("div");
+                    details.className = "details";
+
+                    const values = [
+                        ["Record ID", "MR" + String(record.id).padStart(3, "0")],
+                        ["Visit Date", record.visitDate || ""],
+                        ["Doctor", record.doctorName || ""],
+                        ["Diagnosis", record.diagnosis || ""],
+                        ["Treatment", record.treatment || ""],
+                        ["Prescription", record.prescription || ""]
+                    ];
+
+                    values.forEach(function(item) {
+                        const detail = document.createElement("div");
+                        detail.className = "detail";
+
+                        const label = document.createElement("strong");
+                        label.textContent = item[0];
+
+                        const value = document.createElement("span");
+                        value.textContent = item[1];
+
+                        detail.appendChild(label);
+                        detail.appendChild(value);
+                        details.appendChild(detail);
+                    });
+
+                    card.appendChild(details);
+                    recordList.appendChild(card);
+                });
+            } catch (error) {
+                emptyMessage.textContent =
+                    "Could not load records. Check that the backend is running.";
+                emptyMessage.style.display = "block";
+            }
+        }
+
+        loadMedicalRecords();
+    </script>
+</body>
+</html>

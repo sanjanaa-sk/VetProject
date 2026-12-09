@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - VetHospital</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f7;
+        }
+
+        header {
+            background: #176b60;
+            color: white;
+            padding: 22px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin-bottom: 8px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 15px;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+            color: #333;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .stat-card h2 {
+            color: #176b60;
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card p {
+            color: #555;
+        }
+
+        .section-title {
+            margin-bottom: 18px;
+            color: #333;
+        }
+
+        .menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        .menu a {
+            background: white;
+            padding: 25px;
+            text-decoration: none;
+            color: #176b60;
+            border-radius: 10px;
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: 0.2s;
+        }
+
+        .menu a:hover {
+            background: #176b60;
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        .logout {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 12px 25px;
+            background: #c0392b;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>VetHospital Management System</h1>
+    <p>Administrator Dashboard</p>
+</header>
+
+<div class="container">
+
+    <div class="welcome">
+        <h2>Welcome, Admin!</h2>
+        <p>Manage hospital activities from one place.</p>
+    </div>
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <h2>25</h2>
+            <p>Total Doctors</p>
+        </div>
+
+        <div class="stat-card">
+            <h2>120</h2>
+            <p>Total Owners</p>
+        </div>
+
+        <div class="stat-card">
+            <h2>85</h2>
+            <p>Total Animals</p>
+        </div>
+
+        <div class="stat-card">
+            <h2>18</h2>
+            <p>Appointments</p>
+        </div>
+
+    </div>
+
+    <h2 class="section-title">Management Options</h2>
+
+    <div class="menu">
+
+        <a href="admin-doctors.html">👨‍⚕️ Manage Doctors</a>
+
+        <a href="admin-owners.html">👥 Manage Owners</a>
+
+        <a href="admin-animals.html">🐾 Manage Animals</a>
+
+        <a href="admin-appointments.html">📅 Manage Appointments</a>
+
+        <a href="admin-medical-records.html">📋 Medical Records</a>
+
+        <a href="admin-billing.html">💳 Billing Management</a>
+
+    </div>
+
+    <a href="index.html" class="logout">Logout</a>
+
+</div>
+
+    <script src="api-fetch.js"></script>
+</body>
+</html>

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment - VetHospital</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7f6;
+            color: #263238;
+        }
+
+        header {
+            background: #176b60;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header a {
+            background: #12564d;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 750px;
+            margin: 35px auto;
+        }
+
+        .heading {
+            margin-bottom: 25px;
+        }
+
+        .heading h1 {
+            color: #176b60;
+            margin-bottom: 8px;
+        }
+
+        .booking-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #176b60;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: #176b60;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            background: #12564d;
+        }
+
+        .message {
+            text-align: center;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 500px) {
+            .booking-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>🐾 VetHospital</h2>
+    <a href="owner-dashboard.html">← Back to Dashboard</a>
+</header>
+
+<div class="container">
+
+    <div class="heading">
+        <h1>Book Appointment</h1>
+        <p>Schedule a veterinary appointment for your animal.</p>
+    </div>
+
+    <div class="booking-card">
+
+        <form id="appointmentForm">
+
+            <div class="form-group">
+                <label for="ownerName">Owner Name</label>
+                <input
+                    type="text"
+                    id="ownerName"
+                    placeholder="Enter owner name"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="animalName">Select Animal</label>
+                <select id="animalName" required>
+                    <option value="">Select Animal</option>
+                    <option value="Tommy">Tommy - Dog</option>
+                    <option value="Kitty">Kitty - Cat</option>
+                    <option value="Other">Other Animal</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="doctor">Select Doctor</label>
+                <select id="doctor" required>
+                    <option value="">Select Doctor</option>
+                    <option value="Dr. Arun">Dr. Arun</option>
+                    <option value="Dr. Priya">Dr. Priya</option>
+                    <option value="Dr. Kumar">Dr. Kumar</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="appointmentDate">Appointment Date</label>
+                <input type="date" id="appointmentDate" required>
+            </div>
+
+            <div class="form-group">
+                <label for="appointmentTime">Appointment Time</label>
+                <select id="appointmentTime" required>
+                    <option value="">Select Time</option>
+                    <option>09:00 AM</option>
+                    <option>10:00 AM</option>
+                    <option>11:00 AM</option>
+                    <option>12:00 PM</option>
+                    <option>02:00 PM</option>
+                    <option>03:00 PM</option>
+                    <option>04:00 PM</option>
+                    <option>05:00 PM</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="reason">Reason for Appointment</label>
+                <textarea
+                    id="reason"
+                    placeholder="Enter the reason for the visit"
+                    required
+                ></textarea>
+            </div>
+
+            <button type="submit" class="submit-btn">
+                Book Appointment
+            </button>
+
+        </form>
+
+        <p class="message" id="message"></p>
+
+    </div>
+
+</div>
+
+<footer>
+    © 2026 VetHospital Management System
+</footer>
+
+<script src="api-fetch.js"></script>
+    <script>
+const ownerId = localStorage.getItem("ownerId");
+const dateInput = document.getElementById("appointmentDate");
+const form = document.getElementById("appointmentForm");
+const message = document.getElementById("message");
+
+const today = new Date();
+const localDate = new Date(
+    today.getTime() - today.getTimezoneOffset() * 60000
+).toISOString().split("T")[0];
+
+dateInput.min = localDate;
+
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    if (!ownerId) {
+        message.style.color = "red";
+        message.textContent = "Please login before booking an appointment.";
+        return;
+    }
+
+    const ownerName =
+        document.getElementById("ownerName").value.trim();
+    const animalName =
+        document.getElementById("animalName").value;
+    const doctorName =
+        document.getElementById("doctor").value;
+    const date =
+        document.getElementById("appointmentDate").value;
+    const time =
+        document.getElementById("appointmentTime").value;
+    const reason =
+        document.getElementById("reason").value.trim();
+
+    if (date < localDate) {
+        message.style.color = "red";
+        message.textContent = "Please select a valid date.";
+        return;
+    }
+
+    const [clock, period] = time.split(" ");
+    let [hours, minutes] = clock.split(":").map(Number);
+
+    hours = (hours % 12) + (period === "PM" ? 12 : 0);
+
+    const appointmentDate =
+        `${date}T${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:00`;
+
+    const appointment = {
+        animalName: animalName,
+        ownerName: ownerName,
+        doctorName: doctorName,
+        appointmentDate: appointmentDate,
+        reason: reason,
+        status: "PENDING"
+    };
+
+    try {
+        const response = await fetch(
+            `http://127.0.0.1:8080/api/appointments/owner/${ownerId}`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(appointment)
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Appointment could not be saved.");
+        }
+
+        message.style.color = "green";
+        message.textContent = "Appointment booked successfully!";
+        form.reset();
+        dateInput.min = localDate;
+    } catch (error) {
+        message.style.color = "red";
+        message.textContent =
+            "Could not book appointment. Check that the backend is running.";
+    }
+});
+</script>
+
+</body>
+</html>

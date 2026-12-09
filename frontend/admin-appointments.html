@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Appointments - VetHospital</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7f6;
+            margin: 0;
+            padding: 24px;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1, h2 {
+            color: #176b5b;
+        }
+
+        form, .table-box {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px #00000012;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px;
+            border: 1px solid #ccd5d2;
+            border-radius: 6px;
+        }
+
+        button {
+            margin: 12px 5px 0 0;
+            padding: 9px 13px;
+            border: 0;
+            border-radius: 6px;
+            background: #176b5b;
+            color: white;
+            cursor: pointer;
+        }
+
+        .delete-button {
+            background: #c0392b;
+        }
+
+        .cancel-button {
+            background: #68747a;
+        }
+
+        .table-box {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #e2e8e6;
+            text-align: left;
+        }
+
+        th {
+            background: #eaf3f0;
+        }
+
+        #message {
+            margin-top: 12px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Manage Appointments</h1>
+
+    <form id="appointmentForm">
+        <h2 id="formTitle">Add Appointment</h2>
+
+        <div class="grid">
+            <div>
+                <label for="animalName">Animal Name</label>
+                <input id="animalName" required>
+            </div>
+
+            <div>
+                <label for="ownerName">Owner Name</label>
+                <input id="ownerName" required>
+            </div>
+
+            <div>
+                <label for="doctorName">Doctor Name</label>
+                <input id="doctorName" required>
+            </div>
+
+            <div>
+                <label for="appointmentDate">Date and Time</label>
+                <input id="appointmentDate" type="datetime-local" required>
+            </div>
+
+            <div>
+                <label for="reason">Reason</label>
+                <input id="reason" required>
+            </div>
+
+            <div>
+                <label for="status">Status</label>
+                <select id="status" required>
+                    <option value="PENDING">Pending</option>
+                    <option value="CONFIRMED">Confirmed</option>
+                    <option value="COMPLETED">Completed</option>
+                    <option value="CANCELLED">Cancelled</option>
+                </select>
+            </div>
+        </div>
+
+        <button type="submit" id="saveButton">Save Appointment</button>
+        <button type="button" id="cancelButton" class="cancel-button" hidden>
+            Cancel Edit
+        </button>
+        <p id="message"></p>
+    </form>
+
+    <div class="table-box">
+        <h2>Appointments List</h2>
+
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Animal</th>
+                <th>Owner</th>
+                <th>Doctor</th>
+                <th>Date and Time</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody id="appointmentRows">
+            <tr><td colspan="8">Loading appointments...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="api-fetch.js"></script>
+    <script>
+    const appointmentsApi = "http://127.0.0.1:8080/api/appointments";
+    let editingAppointmentId = null;
+
+    function addCell(row, value) {
+        const cell = document.createElement("td");
+        cell.textContent = value ?? "";
+        row.appendChild(cell);
+    }
+
+    async function loadAppointments() {
+        const rows = document.getElementById("appointmentRows");
+        rows.innerHTML =
+            '<tr><td colspan="8">Loading appointments...</td></tr>';
+
+        try {
+            const response = await fetch(appointmentsApi);
+
+            if (!response.ok) {
+                throw new Error("Could not load appointments");
+            }
+
+            const appointments = await response.json();
+            rows.innerHTML = "";
+
+            if (appointments.length === 0) {
+                rows.innerHTML =
+                    '<tr><td colspan="8">No appointments found.</td></tr>';
+                return;
+            }
+
+            appointments.forEach(function (appointment) {
+                const row = document.createElement("tr");
+
+                addCell(row, appointment.id);
+                addCell(row, appointment.animalName);
+                addCell(row, appointment.ownerName);
+                addCell(row, appointment.doctorName);
+                addCell(row, appointment.appointmentDate);
+                addCell(row, appointment.reason);
+                addCell(row, appointment.status);
+
+                const actions = document.createElement("td");
+
+                const editButton = document.createElement("button");
+                editButton.textContent = "Edit";
+                editButton.addEventListener("click", function () {
+                    startEditing(appointment);
+                });
+
+                const deleteButton = document.createElement("button");
+                deleteButton.textContent = "Delete";
+                deleteButton.className = "delete-button";
+                deleteButton.addEventListener("click", function () {
+                    deleteAppointment(appointment.id);
+                });
+
+                actions.appendChild(editButton);
+                actions.appendChild(deleteButton);
+                row.appendChild(actions);
+                rows.appendChild(row);
+            });
+        } catch (error) {
+            rows.innerHTML =
+                '<tr><td colspan="8">Could not connect to the backend.</td></tr>';
+        }
+    }
+
+    function startEditing(appointment) {
+        editingAppointmentId = appointment.id;
+
+        document.getElementById("animalName").value =
+            appointment.animalName || "";
+        document.getElementById("ownerName").value =
+            appointment.ownerName || "";
+        document.getElementById("doctorName").value =
+            appointment.doctorName || "";
+        document.getElementById("appointmentDate").value =
+            appointment.appointmentDate
+                ? appointment.appointmentDate.substring(0, 16)
+                : "";
+        document.getElementById("reason").value =
+            appointment.reason || "";
+        document.getElementById("status").value =
+            appointment.status || "PENDING";
+
+        document.getElementById("formTitle").textContent =
+            "Edit Appointment #" + appointment.id;
+        document.getElementById("saveButton").textContent =
+            "Update Appointment";
+        document.getElementById("cancelButton").hidden = false;
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetForm() {
+        document.getElementById("appointmentForm").reset();
+        editingAppointmentId = null;
+
+        document.getElementById("formTitle").textContent = "Add Appointment";
+        document.getElementById("saveButton").textContent =
+            "Save Appointment";
+        document.getElementById("cancelButton").hidden = true;
+    }
+
+    async function deleteAppointment(id) {
+        if (!confirm("Delete appointment #" + id + "?")) {
+            return;
+        }
+
+        const message = document.getElementById("message");
+
+        try {
+            const response = await fetch(appointmentsApi + "/" + id, {
+                method: "DELETE"
+            });
+
+            if (!response.ok) {
+                throw new Error("Could not delete appointment");
+            }
+
+            message.style.color = "green";
+            message.textContent = "Appointment deleted successfully.";
+            await loadAppointments();
+        } catch (error) {
+            message.style.color = "red";
+            message.textContent = "Could not delete appointment.";
+        }
+    }
+
+    document.getElementById("appointmentForm").addEventListener(
+        "submit",
+        async function (event) {
+            event.preventDefault();
+
+            const isEditing = editingAppointmentId !== null;
+            const appointment = {
+                animalName: document.getElementById("animalName").value.trim(),
+                ownerName: document.getElementById("ownerName").value.trim(),
+                doctorName: document.getElementById("doctorName").value.trim(),
+                appointmentDate:
+                    document.getElementById("appointmentDate").value,
+                reason: document.getElementById("reason").value.trim(),
+                status: document.getElementById("status").value
+            };
+
+            const message = document.getElementById("message");
+            message.style.color = "#263238";
+            message.textContent = isEditing
+                ? "Updating appointment..."
+                : "Saving appointment...";
+
+            try {
+                const response = await fetch(
+                    isEditing
+                        ? appointmentsApi + "/" + editingAppointmentId
+                        : appointmentsApi,
+                    {
+                        method: isEditing ? "PUT" : "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(appointment)
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error("Could not save appointment");
+                }
+
+                message.style.color = "green";
+                message.textContent = isEditing
+                    ? "Appointment updated successfully."
+                    : "Appointment saved successfully.";
+
+                resetForm();
+                await loadAppointments();
+            } catch (error) {
+                message.style.color = "red";
+                message.textContent =
+                    "Could not save appointment. Check that the backend is running.";
+            }
+        }
+    );
+
+    document.getElementById("cancelButton").addEventListener(
+        "click",
+        resetForm
+    );
+
+    loadAppointments();
+</script>
+</body>
+</html>
