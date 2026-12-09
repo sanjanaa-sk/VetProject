@@ -1,5 +1,5 @@
 # Local database credentials and environment files
-backend/src/main/resources/application.properties
+backend/src/main/resources/application-local.properties
 .env
 .env.*
 !.env.example

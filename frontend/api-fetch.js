@@ -1,5 +1,9 @@
 (function () {
-    window.VET_API_BASE = window.VET_API_BASE || "http://127.0.0.1:8080";
+    const localFrontend = window.location.protocol === "file:"
+        || window.location.hostname === "localhost"
+        || window.location.hostname === "127.0.0.1";
+    window.VET_API_BASE = window.VET_API_BASE
+        || (localFrontend ? "http://127.0.0.1:8080" : window.location.origin);
     const apiBase = window.VET_API_BASE.replace(/\/$/, "");
     const originalFetch = window.fetch.bind(window);
 

@@ -1,0 +1,6 @@
+.git
+**/target
+backend/src/main/resources/application-local.properties
+backend/owner-test.http
+backend/netstat
+backend/error.txt

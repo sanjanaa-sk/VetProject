@@ -25,17 +25,17 @@ A veterinary hospital management website with a Spring Boot backend and HTML, CS
 ## Run locally
 
 1. Create a MySQL database for the project.
-2. Copy `backend/src/main/resources/application-example.properties` to `backend/src/main/resources/application.properties`.
-3. Set the database URL, username, and password in your local `application.properties`.
+2. Copy `backend/src/main/resources/application-example.properties` to `backend/src/main/resources/application-local.properties`.
+3. Set the database URL, username, and password in your local `application-local.properties`. This file is ignored by Git.
 4. From the `backend` folder, run `mvnw.cmd spring-boot:run` on Windows (or `./mvnw spring-boot:run` on macOS/Linux).
 5. Open `frontend/index.html` with a local static web server.
 
-The local `application.properties` is intentionally excluded from Git so database credentials are not published. Do not commit real passwords, API keys, or personal/medical data.
+The local `application-local.properties` is intentionally excluded from Git so database credentials are not published. Do not commit real passwords, API keys, or personal/medical data.
 
 ## API
 
-The backend API uses port `8080` by default. Frontend API requests currently target `http://127.0.0.1:8080` for local development.
+The backend API uses port `8080` by default. Frontend API requests target the local backend during development and use the website's own address after deployment.
 
 ## Deployment
 
-Deployment setup is not included yet. Configure database credentials and the frontend API address through the hosting provider's environment settings before publishing a live deployment.
+The Dockerfile packages the frontend into the Spring Boot application so the website and API use one address. For deployment, configure `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` in the hosting provider. Never commit real database credentials or personal/medical data.
