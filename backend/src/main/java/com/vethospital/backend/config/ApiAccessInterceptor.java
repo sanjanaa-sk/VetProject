@@ -76,6 +76,10 @@ public class ApiAccessInterceptor implements HandlerInterceptor {
         }
 
         String id = ownerId.toString();
+        if ("GET".equals(method) && "/api/doctors".equals(path)) {
+            return true;
+        }
+
         if (path.matches("/api/owners/\\d+")) {
             return path.equals("/api/owners/" + id)
                     && ("GET".equals(method) || "PUT".equals(method));

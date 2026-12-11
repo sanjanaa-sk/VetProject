@@ -155,9 +155,6 @@
                 <label for="animalName">Select Animal</label>
                 <select id="animalName" required>
                     <option value="">Select Animal</option>
-                    <option value="Tommy">Tommy - Dog</option>
-                    <option value="Kitty">Kitty - Cat</option>
-                    <option value="Other">Other Animal</option>
                 </select>
             </div>
 
@@ -165,9 +162,6 @@
                 <label for="doctor">Select Doctor</label>
                 <select id="doctor" required>
                     <option value="">Select Doctor</option>
-                    <option value="Dr. Arun">Dr. Arun</option>
-                    <option value="Dr. Priya">Dr. Priya</option>
-                    <option value="Dr. Kumar">Dr. Kumar</option>
                 </select>
             </div>
 
@@ -222,6 +216,58 @@ const ownerId = localStorage.getItem("ownerId");
 const dateInput = document.getElementById("appointmentDate");
 const form = document.getElementById("appointmentForm");
 const message = document.getElementById("message");
+const animalSelect = document.getElementById("animalName");
+const doctorSelect = document.getElementById("doctor");
+
+function setSelectMessage(select, text) {
+    select.replaceChildren(new Option(text, ""));
+}
+
+async function loadBookingOptions() {
+    if (!ownerId) {
+        setSelectMessage(animalSelect, "Login to load your animals");
+        setSelectMessage(doctorSelect, "Login to load doctors");
+        return;
+    }
+
+    setSelectMessage(animalSelect, "Loading your animals...");
+    setSelectMessage(doctorSelect, "Loading doctors...");
+
+    const [animalsResult, doctorsResult] = await Promise.allSettled([
+        fetch(`http://127.0.0.1:8080/api/animals/owner/${ownerId}`),
+        fetch("http://127.0.0.1:8080/api/doctors")
+    ]);
+
+    if (animalsResult.status === "fulfilled" && animalsResult.value.ok) {
+        const animals = await animalsResult.value.json();
+        setSelectMessage(
+            animalSelect,
+            animals.length ? "Select Animal" : "No animals registered. Register an animal first."
+        );
+        animals.forEach(function(animal) {
+            const details = [animal.species, animal.breed].filter(Boolean).join(" - ");
+            const label = details
+                ? `${animal.animalName} - ${details}`
+                : animal.animalName;
+            animalSelect.add(new Option(label, animal.animalName));
+        });
+    } else {
+        setSelectMessage(animalSelect, "Could not load animals. Please refresh.");
+    }
+
+    if (doctorsResult.status === "fulfilled" && doctorsResult.value.ok) {
+        const doctors = await doctorsResult.value.json();
+        setSelectMessage(
+            doctorSelect,
+            doctors.length ? "Select Doctor" : "No doctors added. Ask the administrator to add one."
+        );
+        doctors.forEach(function(doctor) {
+            doctorSelect.add(new Option(doctor.doctorName, doctor.doctorName));
+        });
+    } else {
+        setSelectMessage(doctorSelect, "Could not load doctors. Please refresh.");
+    }
+}
 
 const today = new Date();
 const localDate = new Date(
@@ -301,6 +347,8 @@ form.addEventListener("submit", async function(event) {
             "Could not book appointment. Check that the backend is running.";
     }
 });
+
+loadBookingOptions();
 </script>
 
 </body>
