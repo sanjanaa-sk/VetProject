@@ -150,22 +150,22 @@
 <section class="stats">
 
     <div class="stat-card">
-        <h2>12</h2>
+        <h2 id="totalAppointments">—</h2>
         <p>Total Appointments</p>
     </div>
 
     <div class="stat-card">
-        <h2>08</h2>
+        <h2 id="todayAppointments">—</h2>
         <p>Today's Appointments</p>
     </div>
 
     <div class="stat-card">
-        <h2>25</h2>
+        <h2 id="totalAnimals">—</h2>
         <p>Total Animals</p>
     </div>
 
     <div class="stat-card">
-        <h2>05</h2>
+        <h2 id="pendingAppointments">—</h2>
         <p>Pending Appointments</p>
     </div>
 
@@ -222,5 +222,83 @@
 </footer>
 
     <script src="api-fetch.js"></script>
+    <script>
+        async function loadDoctorDashboardStats() {
+            const doctorId = localStorage.getItem("doctorId");
+
+            if (!doctorId) {
+                showStatsError("Please log in again to load your dashboard.");
+                return;
+            }
+
+            try {
+                const [appointmentsResponse, animalsResponse, doctorResponse] =
+                    await Promise.all([
+                        fetch("/api/appointments"),
+                        fetch("/api/animals"),
+                        fetch(`/api/doctors/${encodeURIComponent(doctorId)}`)
+                    ]);
+
+                if (!appointmentsResponse.ok || !animalsResponse.ok || !doctorResponse.ok) {
+                    throw new Error("Dashboard data could not be loaded.");
+                }
+
+                const [appointments, animals, doctor] = await Promise.all([
+                    appointmentsResponse.json(),
+                    animalsResponse.json(),
+                    doctorResponse.json()
+                ]);
+
+                if (!Array.isArray(appointments) || !Array.isArray(animals)) {
+                    throw new Error("Dashboard data has an unexpected format.");
+                }
+
+                const doctorName = (doctor.doctorName || "").trim().toLowerCase();
+                const doctorAppointments = appointments.filter(appointment =>
+                    (appointment.doctorName || "").trim().toLowerCase() === doctorName
+                );
+                const currentDate = new Date();
+                const today = [
+                    currentDate.getFullYear(),
+                    String(currentDate.getMonth() + 1).padStart(2, "0"),
+                    String(currentDate.getDate()).padStart(2, "0")
+                ].join("-");
+
+                document.getElementById("totalAppointments").textContent =
+                    doctorAppointments.length;
+                document.getElementById("todayAppointments").textContent =
+                    doctorAppointments.filter(appointment =>
+                        (appointment.appointmentDate || "").slice(0, 10) === today
+                    ).length;
+                document.getElementById("totalAnimals").textContent = animals.length;
+                document.getElementById("pendingAppointments").textContent =
+                    doctorAppointments.filter(appointment =>
+                        (appointment.status || "").trim().toLowerCase() === "pending"
+                    ).length;
+            } catch (error) {
+                showStatsError("Could not load dashboard counts. Please refresh the page.");
+            }
+        }
+
+        function showStatsError(message) {
+            document.getElementById("totalAppointments").textContent = "—";
+            document.getElementById("todayAppointments").textContent = "—";
+            document.getElementById("totalAnimals").textContent = "—";
+            document.getElementById("pendingAppointments").textContent = "—";
+
+            let messageElement = document.getElementById("statsMessage");
+            if (!messageElement) {
+                messageElement = document.createElement("p");
+                messageElement.id = "statsMessage";
+                messageElement.setAttribute("role", "status");
+                messageElement.style.cssText =
+                    "color:#b42318;text-align:center;padding:0 20px 18px;";
+                document.querySelector(".stats").after(messageElement);
+            }
+            messageElement.textContent = message;
+        }
+
+        loadDoctorDashboardStats();
+    </script>
 </body>
 </html>
