@@ -121,26 +121,27 @@
     <div class="stats">
 
         <div class="stat-card">
-            <h2>25</h2>
+            <h2 id="doctorCount">—</h2>
             <p>Total Doctors</p>
         </div>
 
         <div class="stat-card">
-            <h2>120</h2>
+            <h2 id="ownerCount">—</h2>
             <p>Total Owners</p>
         </div>
 
         <div class="stat-card">
-            <h2>85</h2>
+            <h2 id="animalCount">—</h2>
             <p>Total Animals</p>
         </div>
 
         <div class="stat-card">
-            <h2>18</h2>
+            <h2 id="appointmentCount">—</h2>
             <p>Appointments</p>
         </div>
 
     </div>
+    <p id="statsMessage" role="status" aria-live="polite"></p>
 
     <h2 class="section-title">Management Options</h2>
 
@@ -165,5 +166,43 @@
 </div>
 
     <script src="api-fetch.js"></script>
+    <script>
+async function loadDashboardStats() {
+    const stats = [
+        ["doctorCount", "http://127.0.0.1:8080/api/doctors"],
+        ["ownerCount", "http://127.0.0.1:8080/api/owners"],
+        ["animalCount", "http://127.0.0.1:8080/api/animals"],
+        ["appointmentCount", "http://127.0.0.1:8080/api/appointments"]
+    ];
+
+    try {
+        const responses = await Promise.all(
+            stats.map(function(stat) {
+                return fetch(stat[1]);
+            })
+        );
+
+        if (responses.some(function(response) { return !response.ok; })) {
+            throw new Error("Dashboard totals are unavailable.");
+        }
+
+        const lists = await Promise.all(
+            responses.map(function(response) { return response.json(); })
+        );
+
+        stats.forEach(function(stat, index) {
+            document.getElementById(stat[0]).textContent = lists[index].length;
+        });
+    } catch (error) {
+        document.getElementById("statsMessage").textContent =
+            "Could not load dashboard totals. Please refresh the page.";
+        stats.forEach(function(stat) {
+            document.getElementById(stat[0]).textContent = "—";
+        });
+    }
+}
+
+loadDashboardStats();
+    </script>
 </body>
 </html>
