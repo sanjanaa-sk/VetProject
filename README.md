@@ -1,41 +1,84 @@
-# VetHospital
+# 🐾 VetHospital – Veterinary Hospital Management System
 
-A veterinary hospital management website with a Spring Boot backend and HTML, CSS, and JavaScript frontend.
+A web-based veterinary hospital management application developed using Java, Spring Boot, HTML, CSS, and JavaScript.
 
-## Features
+VetHospital helps animal owners manage their pets, book appointments, and access medical records. Veterinary doctors can manage treatment information, while administrators can access administrative features.
 
-- Admin, doctor, and animal owner pages
-- Animal and owner management
-- Appointment booking and management
-- Medical records and vaccinations
-- Billing pages
-- Session-based sign-in
+## 🌐 Live Website
 
-## Project folders
+**Visit VetHospital:** https://vethospital.onrender.com
 
-- `backend/` — Spring Boot REST API and MySQL persistence
-- `frontend/` — static website pages
+## ✨ Features
 
-## Requirements
+- Separate login for Admin, Veterinary Doctor, and Animal Owner.
+- Animal and owner management.
+- Appointment booking and management.
+- Medical records and vaccination details.
+- Billing pages.
+- User dashboards.
+- Session-based sign-in.
 
-- A JDK version supported by the Java version configured in `backend/pom.xml`
-- MySQL Server
-- Maven (or the included Maven wrapper)
+## 📂 Project Structure
 
-## Run locally
+- `backend/` – Spring Boot application, REST APIs, and database integration.
+- `frontend/` – HTML, CSS, and JavaScript frontend files.
+- `Dockerfile` – Used to package the application for deployment.
 
-1. Create a MySQL database for the project.
-2. Copy `backend/src/main/resources/application-example.properties` to `backend/src/main/resources/application-local.properties`.
-3. Set the database URL, username, and password in your local `application-local.properties`. This file is ignored by Git.
-4. From the `backend` folder, run `mvnw.cmd spring-boot:run` on Windows (or `./mvnw spring-boot:run` on macOS/Linux).
-5. Open `frontend/index.html` with a local static web server.
+## 💻 Technologies Used
 
-The local `application-local.properties` is intentionally excluded from Git so database credentials are not published. Do not commit real passwords, API keys, or personal/medical data.
+**Frontend**
+- HTML
+- CSS
+- JavaScript
 
-## API
+**Backend**
+- Java
+- Spring Boot
+- Spring Data JPA
+- Maven
 
-The backend API uses port `8080` by default. Frontend API requests target the local backend during development and use the website's own address after deployment.
+**Database**
+- PostgreSQL
+- Supabase
 
-## Deployment
+**Tools and Deployment**
+- Visual Studio Code
+- Git and GitHub
+- Render
+- Docker
 
-The Dockerfile packages the frontend into the Spring Boot application so the website and API use one address. For deployment, configure `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` in the hosting provider. Never commit real database credentials or personal/medical data.
+## 🗄️ Database
+
+The application uses PostgreSQL for storing application data.
+
+Supabase is used for the deployed database, and Spring Data JPA handles database operations.
+
+## 🚀 Local Setup
+
+1. Clone the GitHub repository.
+2. Configure the database connection in the backend application properties.
+3. Open the backend folder.
+4. Run the application using the Maven wrapper.
+5. Access the application through the configured local server.
+
+## ☁️ Deployment
+
+The application is deployed using Render.
+
+The frontend and backend are packaged together for deployment, allowing users to access the application through a single website URL.
+
+## 👩‍💻 Developer
+
+**Sanjanaa SK**
+
+GitHub: https://github.com/sanjanaa-sk
+
+## 📌 Project Status
+
+Successfully developed, deployed, and tested.
+
+All three login modules and their dashboard features have been tested on the live website.
+
+---
+
+**VetHospital – Making Veterinary Healthcare Management Easier! 🐾**
