@@ -17,6 +17,29 @@ VetHospital helps animal owners manage their pets, book appointments, and access
 - Billing pages.
 - User dashboards.
 - Session-based sign-in.
+  
+## 📸 Project Screenshots
+
+### Home Page
+![Home Page](screenshots/home-page.png)
+
+### Animal Owner Login
+![Owner Login](screenshots/owner-login.png)
+
+### Animal Owner Dashboard
+![Owner Dashboard](screenshots/owner-dashboard.png)
+
+### Veterinary Doctor Dashboard
+![Doctor Dashboard](screenshots/doctor-dashboard.png)
+
+### Administrator Dashboard
+![Admin Dashboard](screenshots/admin-dashboard.png)
+
+### Appointment Booking
+![Appointment Booking](screenshots/appointment-booking.png)
+
+### Medical Records
+![Medical Records](screenshots/medical-records.png)
 
 ## 📂 Project Structure
 
